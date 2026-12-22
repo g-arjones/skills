@@ -27,21 +27,21 @@ local clone, use its path instead of `g-arjones/skills`.
 
 ```bash
 claude plugin marketplace add g-arjones/skills
-claude plugin install autoproj@autoproj-skills
+claude plugin install autoproj@arjones-skills
 ```
 
 ### GitHub Copilot CLI
 
 ```bash
 copilot plugin marketplace add g-arjones/skills
-copilot plugin install autoproj@autoproj-skills
+copilot plugin install autoproj@arjones-skills
 ```
 
 ### Codex
 
 ```bash
 codex plugin marketplace add g-arjones/skills
-codex plugin add autoproj@autoproj-skills
+codex plugin add autoproj@arjones-skills
 ```
 
 ### VS Code
