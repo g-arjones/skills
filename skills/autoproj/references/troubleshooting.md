@@ -3,9 +3,21 @@
 Resolve all paths from the workspace's `.autoproj/installation-manifest`
 (`srcdir`, `builddir`, `prefix`, `logdir`), not from guesses or `alocate`.
 Run package commands with **`srcdir` as the working directory**, not the workspace
-root. Work inside the workspace environment (`source "$root/env.sh"`, or
-`"$root/.autoproj/bin/autoproj" exec -- <cmd>`), where `root` is the absolute
+root. Work inside the workspace environment (`source "${root:?}/env.sh"`, or
+`"${root:?}/.autoproj/bin/autoproj" exec -- <cmd>`), where `root` is the absolute
 workspace root. Those absolute paths remain valid after changing to `srcdir`.
+Assign `root`, `srcdir`, and `builddir` in the command that uses them; the examples
+leave that out.
+
+## Contents
+
+- [Step 1 — Get the real error](#step-1--get-the-real-error)
+- [Step 2 — Read the logs](#step-2--read-the-logs)
+- [Step 3 — Rebuild deliberately](#step-3--rebuild-deliberately)
+- [Step 4 — Environment / workspace health check](#step-4--environment--workspace-health-check)
+- [Missing dependency under separate_prefixes (find_package / import failures)](#missing-dependency-under-separate_prefixes-find_package--import-failures)
+- [Common causes checklist](#common-causes-checklist)
+- [Consulting the autoproj / autobuild source (authoritative reference)](#consulting-the-autoproj--autobuild-source-authoritative-reference)
 
 ## Step 1 — Get the real error
 
@@ -26,7 +38,7 @@ For C++ tests where `make test` hides per-test detail, keep the shell in `srcdir
 and select the package's **build dir** with `-C`:
 
 ```bash
-"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V
+"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V
 ```
 
 ## Step 2 — Read the logs
@@ -67,11 +79,14 @@ If commands behave strangely or basic operations fail (not just one package),
 run the health check:
 
 ```bash
-autoproj envsh
+cd "${root:?}" && "${root:?}/.autoproj/bin/autoproj" envsh
 ```
 
+Use the full path. "command not found" for plain `autoproj` only means that the
+environment is not loaded in this shell, not that the workspace is broken.
+
 This reloads the workspace and regenerates `env.sh`. On success, re-source
-`"$root/env.sh"` before retrying from the package's `srcdir`.
+`"${root:?}/env.sh"` before retrying from the package's `srcdir`.
 
 ```mermaid
 flowchart TD
@@ -154,13 +169,13 @@ broken during troubleshooting. Try these in order and stop at the first that wor
 
 1. **Inside the env (preferred — resolves the actually-loaded version):**
    ```bash
-   "$root/.autoproj/bin/autoproj" exec ruby -e 'puts Gem.loaded_specs["autoproj"].full_gem_path'
-   "$root/.autoproj/bin/autoproj" exec ruby -e 'puts Gem.loaded_specs["autobuild"].full_gem_path'
+   "${root:?}/.autoproj/bin/autoproj" exec ruby -e 'puts Gem.loaded_specs["autoproj"].full_gem_path'
+   "${root:?}/.autoproj/bin/autoproj" exec ruby -e 'puts Gem.loaded_specs["autobuild"].full_gem_path'
    ```
 2. **If `autoproj exec` fails but bundler still works:**
    ```bash
-   "$root/.autoproj/bin/bundle" show autoproj
-   "$root/.autoproj/bin/bundle" show autobuild
+   "${root:?}/.autoproj/bin/bundle" show autoproj
+   "${root:?}/.autoproj/bin/bundle" show autobuild
    ```
 3. **If bundler also fails — read `.autoproj/Gemfile.lock`** (static, no execution).
    Find the gem's version and the section it's under, which tells you the source

@@ -3,13 +3,22 @@
 For package-scoped commands, set the working directory to the package's resolved
 `srcdir`, **not the workspace root** (including tests, linters, and type-checkers).
 Here `root` is the absolute workspace root; `srcdir` and `builddir` come from its
-`.autoproj/installation-manifest`. Use `cd "$srcdir" && <cmd>` or explicitly set
+`.autoproj/installation-manifest`. Use `cd "${srcdir:?}" && <cmd>` or explicitly set
 the tool's working directory. Reserve the root for workspace-wide operations.
 
 All commands also require the workspace environment: either
-`source "$root/env.sh"` first, or wrap each command with
-`"$root/.autoproj/bin/autoproj" exec -- <cmd>`. Absolute paths work from `srcdir`;
-an `exec` invocation does not activate the parent shell for later commands.
+`source "${root:?}/env.sh"` in the same command, or wrap each command with
+`"${root:?}/.autoproj/bin/autoproj" exec -- <cmd>`. Absolute paths work from `srcdir`;
+an `exec` invocation does not activate the parent shell for later commands. Assign
+`root`, `srcdir`, and `builddir` in the command that uses them; the examples leave
+that out.
+
+## Contents
+
+- [Convenience executables (shortcuts)](#convenience-executables-shortcuts)
+- [Core subcommands](#core-subcommands)
+- [Key flags](#key-flags)
+- [Recipes](#recipes)
 
 ## Convenience executables (shortcuts)
 
@@ -108,11 +117,11 @@ amake -n <pkg>
 # Run one package's tests with full ctest output:
 autoproj test --tool <pkg>
 # or, for C++ when make test hides output, keep the shell in srcdir:
-"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V
+"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V
 
 # Run an arbitrary tool inside the env without sourcing:
-"$root/.autoproj/bin/autoproj" exec -- <cmd> [args...]
+"${root:?}/.autoproj/bin/autoproj" exec -- <cmd> [args...]
 
-# Health check after weird failures:
-autoproj envsh
+# Health check after weird failures (full path: works without the environment):
+cd "${root:?}" && "${root:?}/.autoproj/bin/autoproj" envsh
 ```

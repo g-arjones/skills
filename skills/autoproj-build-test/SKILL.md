@@ -1,21 +1,25 @@
 ---
-description: 'Build and test a single autoproj package, showing real build/test output and reporting results.'
-argument-hint: '<package-name> (optional; defaults to the package owning the current file/dir)'
-agent: agent
+name: autoproj-build-test
+description: 'Builds and tests one autoproj package and reports the real build and test output. Use when the user asks to build and test a package in an autoproj workspace, or whether a package still builds and passes its tests. Takes an optional package name; the default is the package that owns the current file or directory.'
 ---
-Build and test the autoproj package: **${input:package:leave empty to use the current package}**.
 
-Follow the `autoproj` skill. Work inside the workspace environment
-(`source "$root/env.sh"` or `"$root/.autoproj/bin/autoproj" exec -- …`, where
+# Build and Test an Autoproj Package
+
+**Package:** use the package the user named. If they named none, use the package that
+owns the current file or directory. If that does not identify one package, ask.
+
+Load the `autoproj` skill first and follow its rules.
+
+Work inside the workspace environment
+(`source "${root:?}/env.sh"` or `"${root:?}/.autoproj/bin/autoproj" exec -- …`, where
 `root` is the absolute workspace root). Resolve paths from the workspace's
 `.autoproj/installation-manifest`, not `alocate`; `srcdir` and `builddir` below
 are the target package's resolved paths.
 
 Steps:
-1. Identify the target package (the argument, or the package owning the current
-   directory). Read its `type`, `srcdir`, `builddir`, and `logdir` from
+1. Identify the target package. Read its `type`, `srcdir`, `builddir`, and `logdir` from
    `.autoproj/installation-manifest`. **Set every package command's working
-   directory to `srcdir`, not the workspace root** (or use `cd "$srcdir" && <cmd>`).
+   directory to `srcdir`, not the workspace root** (or use `cd "${srcdir:?}" && <cmd>`).
 2. Build it with real output:
    - `amake --tool <pkg>` (use `-n`/`--no-deps` only if dependencies are already
      built; use `--rebuild` if a clean build is requested).
@@ -35,11 +39,11 @@ Steps:
 5. Run tests with real output:
    - `autoproj test --tool <pkg>`.
    - For a C++ package whose `make test` hides per-test output, fall back to
-     `"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V`,
+     `"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V`,
      keeping the shell in `srcdir`.
 6. Use `--no-interactive` so nothing blocks.
 
 Report: package name, type, and `srcdir`, build result, test result (pass/fail
 counts if available), and the exact failing output for anything that failed. If commands
-fail at the workspace level, run `autoproj envsh` as a health check and report —
+fail at the workspace level, run the `autoproj` skill's `envsh` health check and report —
 do **not** take corrective action without explicit authorization.

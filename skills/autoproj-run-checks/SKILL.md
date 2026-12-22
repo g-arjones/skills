@@ -1,27 +1,31 @@
 ---
-description: "Run an autoproj package's tests and any project-configured linters/type-checkers, with full output."
-argument-hint: '<package-name> (optional; defaults to the current package)'
-agent: agent
+name: autoproj-run-checks
+description: 'Runs an autoproj package''s tests plus the linters and type-checkers that the package itself configures, and reports the full output. Use when the user asks to check, lint, or type-check a package in an autoproj workspace, or to run all of its checks. Takes an optional package name; the default is the package that owns the current file or directory.'
 ---
-Run the checks for the autoproj package: **${input:package:leave empty for the current package}**.
 
-Follow the `autoproj` skill. Work inside the workspace environment. Resolve paths
-from the workspace's `.autoproj/installation-manifest`. In commands below, `root`
-is the absolute workspace root; `srcdir` and `builddir` are the package's resolved
-paths. Source `"$root/env.sh"` or wrap commands with
-`"$root/.autoproj/bin/autoproj" exec -- <cmd>` so environment setup works from
+# Run an Autoproj Package's Checks
+
+**Package:** use the package the user named. If they named none, use the package that
+owns the current file or directory. If that does not identify one package, ask.
+
+Load the `autoproj` skill first and follow its rules.
+
+Work inside the workspace environment. Resolve paths from the workspace's
+`.autoproj/installation-manifest`. In commands below, `root` is the absolute
+workspace root; `srcdir` and `builddir` are the package's resolved paths. Source `"${root:?}/env.sh"` or wrap commands with
+`"${root:?}/.autoproj/bin/autoproj" exec -- <cmd>` so environment setup works from
 `srcdir`.
 
 Steps:
 1. Identify the package and read its `type`, `srcdir`, `builddir`, `logdir` from
    the installation-manifest. **Set every package command's working directory to
-   `srcdir`, not the workspace root** (or use `cd "$srcdir" && <cmd>`). A package
-   argument or absolute test path is not a substitute. Change directory **before**
+   `srcdir`, not the workspace root** (or use `cd "${srcdir:?}" && <cmd>`). A package
+   name or absolute test path is not a substitute. Change directory **before**
    launching `autoproj exec`, not in its child shell. Ensure required build
    artifacts exist (`amake --tool <pkg>` if needed).
 2. **Prepare Python imports before tests:** run `amake <pkg>` (or just `amake`
    from `srcdir`) to refresh the package, **or**, for a focused direct test without
-   installing, first source `"$root/env.sh"`, then run from `srcdir` with
+   installing, first source `"${root:?}/env.sh"`, then run from `srcdir` with
    `PYTHONPATH="$srcdir${PYTHONPATH:+:$PYTHONPATH}" pytest <test-path>`. Preserve
    the double quotes for variable expansion and the workspace's existing
    `PYTHONPATH`; environment activation alone may expose
@@ -36,17 +40,18 @@ Steps:
    run `autoproj test --tool <pkg>`. If `Available` stays false, report there is no
    test suite.
    - C++ fallback for hidden output: keep the shell in `srcdir` and select the
-     build dir with `"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V`.
+     build dir with `"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V`.
 4. **Run only the linters/type-checkers the package itself configures** — detect
    them from config files in the package (e.g. `.clang-format`/`.clang-tidy` for
    C++; `setup.cfg`/`pyproject.toml`/`.flake8`/`mypy.ini`/`.ruff.toml`/
    `pyrightconfig.json` for Python). Invoke each **with `srcdir` as cwd**, inside
-   the env (`"$root/.autoproj/bin/autoproj" exec -- <linter> …`). Never lint from
+   the env (`"${root:?}/.autoproj/bin/autoproj" exec -- <linter> …`). Never lint from
    the workspace root: tools may scan `.` or discover unrelated configuration
    even when given a package path. Do **not** introduce new tools or rule sets
    that the project hasn't adopted.
 5. Use `--no-interactive`.
 
 Report the package `srcdir`, each check run, pass/fail, and the exact output for
-any failure. If the workspace itself misbehaves, run `autoproj envsh` and report —
+any failure. If the workspace itself misbehaves, run the `autoproj` skill's `envsh`
+health check and report —
 request authorization before any corrective action.

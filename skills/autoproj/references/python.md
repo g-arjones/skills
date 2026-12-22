@@ -1,24 +1,21 @@
----
-description: 'Editing or running Python packages in an autoproj workspace. Use when changing .py sources, working with setuptools/ament_python autobuild packages, or running python/pytest/linters inside the workspace environment.'
-applyTo: "**/*.py"
----
 # Python in an Autoproj Workspace
 
 Python packages here are built by **autobuild** (the `Autobuild::Python` type,
-setuptools-based; in ROS workspaces these are `ament_python`). See the `autoproj`
-skill for command and lifecycle details.
+setuptools-based; in ROS workspaces these are `ament_python`). See
+[commands.md](./commands.md) and [package-types.md](./package-types.md) for command
+and lifecycle details.
 
 ## Build & run mechanics
 
 - **Run every package command from its resolved `srcdir`, not the workspace
   root.** Read `srcdir` from the workspace's `.autoproj/installation-manifest` and
-  set the working directory explicitly (or `cd "$srcdir" && <cmd>`). This applies
+  set the working directory explicitly (or `cd "${srcdir:?}" && <cmd>`). This applies
   to builds, tests, linters, and type-checkers; a package name or absolute test
   path is not enough to scope working-directory scans and configuration lookup.
   Change directory before launching `autoproj exec`, not inside its child shell.
 - **Always operate inside the workspace environment** so the correct interpreter
-  and dependencies are used: `source "$root/env.sh"`, or
-  `"$root/.autoproj/bin/autoproj" exec -- <cmd>`, where `root` is the absolute
+  and dependencies are used: `source "${root:?}/env.sh"`, or
+  `"${root:?}/.autoproj/bin/autoproj" exec -- <cmd>`, where `root` is the absolute
   workspace root. These paths must remain valid from `srcdir`. Do not assume the
   system `python3`, or that a previous `exec` call activated the current shell.
 - Python packages typically **build in the source dir** (setuptools writes build
@@ -32,8 +29,8 @@ skill for command and lifecycle details.
     package's `srcdir` to `PYTHONPATH` for the test command, preserving its existing
     value. Use this for focused tests without refreshing the install:
     ```bash
-    source "$root/env.sh" &&
-    cd "$srcdir" &&
+    source "${root:?}/env.sh" &&
+    cd "${srcdir:?}" &&
     PYTHONPATH="$srcdir${PYTHONPATH:+:$PYTHONPATH}" pytest <test-path>
     ```
     Keep **double quotes** so variables expand, not single quotes. This handles

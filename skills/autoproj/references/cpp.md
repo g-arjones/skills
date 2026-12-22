@@ -1,11 +1,8 @@
----
-description: 'Editing or building C/C++ packages in an autoproj workspace. Use when changing .cpp/.hpp/.cc/.h sources, working with CMake-built autobuild packages, running compilers, or fixing build/link errors inside the workspace environment.'
-applyTo: "**/*.{cpp,cc,cxx,hpp,hh,hxx,h,c}"
----
 # C/C++ in an Autoproj Workspace
 
 C/C++ packages here are built by **autobuild** (almost always the `Autobuild::CMake`
-type). See the `autoproj` skill for command and lifecycle details.
+type). See [commands.md](./commands.md) and [package-types.md](./package-types.md)
+for command and lifecycle details.
 
 ## Build & test mechanics
 
@@ -18,12 +15,12 @@ type). See the `autoproj` skill for command and lifecycle details.
   files under it. Get its real path from `builddir` in `.autoproj/installation-manifest`.
 - `find_package` resolves workspace-built dependencies via `CMAKE_PREFIX_PATH` /
   `CMAKE_MODULE_PATH`, which are only set **inside the workspace environment**.
-  Always `source "$root/env.sh"` or use
-  `"$root/.autoproj/bin/autoproj" exec -- <cmd>`, with `root` set to the absolute
+  Always `source "${root:?}/env.sh"` or use
+  `"${root:?}/.autoproj/bin/autoproj" exec -- <cmd>`, with `root` set to the absolute
   workspace root so the paths remain valid from `srcdir`.
 - Run tests with `autoproj test --tool <pkg>`. If `make test` swallows output,
   keep the shell in `srcdir` and select the resolved build dir with
-  `"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V`
+  `"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V`
   (verbose ctest).
 - If `find_package(<dep>)` fails (or a dependency's headers/libraries aren't
   found) for a dependency that *is* built, suspect a **missing dependency
@@ -47,5 +44,5 @@ type). See the `autoproj` skill for command and lifecycle details.
 ## After editing
 
 Rebuild the affected package with `amake --tool <pkg>` and read the real compiler
-errors. For deeper diagnosis, consult `<logdir>/<pkg>-build.log` and the
-`autoproj` skill's troubleshooting reference.
+errors. For deeper diagnosis, consult `<logdir>/<pkg>-build.log` and
+[troubleshooting.md](./troubleshooting.md).

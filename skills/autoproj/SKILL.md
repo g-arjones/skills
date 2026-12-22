@@ -1,6 +1,6 @@
 ---
 name: autoproj
-description: 'Use when building, testing, linting, updating, or navigating packages in an autoproj workspace (Ruby-based multi-repo source/package manager built on autobuild); running amake/aup/autoproj/alocate/acd; sourcing env.sh, using autoproj exec, or preparing PYTHONPATH for Python tests; diagnosing build/test failures, locating a package srcdir/builddir/prefix/logdir, reading build_report.json, or understanding the manifest, package sets, .autoproj/config.yml, and installation-manifest.'
+description: 'Rules, commands and reference for working in an autoproj workspace (Ruby-based multi-repo source/package manager built on autobuild, with autoproj/ and .autoproj/ directories at its root). Use when building, testing, linting, updating, or navigating its packages; editing their C++, Python or CMake files; running amake/aup/autoproj/alocate/acd; sourcing env.sh, using autoproj exec, or preparing PYTHONPATH for Python tests; diagnosing build/test failures, locating a package srcdir/builddir/prefix/logdir, reading build_report.json, or understanding the manifest, package sets, .autoproj/config.yml, and installation-manifest.'
 ---
 
 # Working in an Autoproj Workspace
@@ -15,11 +15,26 @@ Look upward from the current directory for a root containing **both** `autoproj/
 (with a `manifest` file) and `.autoproj/` (with `config.yml`). That root is the
 workspace root. `env.sh` / `env.bash` also live there.
 
-Keep its absolute path as `root`. Workspace-relative paths below (such as
+`root` below means its absolute path. Workspace-relative paths (such as
 `.autoproj/installation-manifest`) are relative to `root`, not the package's
 working directory. `srcdir` and `builddir` mean the selected package's resolved
 absolute paths from that manifest. `<pkg>` means its full `name`, including any
 namespace (not just the last path component).
+
+## Set variables in the command that uses them
+
+Agents often run each command in a new shell, where variables, a sourced
+environment, and the working directory from earlier commands are gone. Assign
+`root`, `srcdir`, and `builddir` in the same command that uses them:
+
+```bash
+root=/path/to/workspace srcdir=/path/to/workspace/some/pkg
+cd "${srcdir:?}" && "${root:?}/.autoproj/bin/autoproj" exec -- <cmd>
+```
+
+The examples below leave the assignments out for brevity; add them each time. Keep
+the `:?`, which stops the command when a variable is unset. Without it,
+`cd "$srcdir"` succeeds, stays where it is, and the rest runs in the wrong place.
 
 ## Mental model: generated vs. source
 
@@ -42,7 +57,7 @@ Source, build, and prefix locations are **configurable** — never hardcode `src
    `logdir`, `dependencies`. See [config-files.md](./references/config-files.md).
 2. **Run package-scoped commands from the package's `srcdir`, never the workspace
    root.** This includes builds, tests, linters, and type-checkers. Set the tool's
-   working directory explicitly or use `cd "$srcdir" && <cmd>` for each invocation;
+   working directory explicitly or use `cd "${srcdir:?}" && <cmd>` for each invocation;
    do not rely on a previous shell's directory. Change directory **before launching
    `autoproj exec`**, not inside a shell wrapped by it. Passing a package name or an
    absolute test path is **not** a substitute: linters and test discovery can scan
@@ -50,9 +65,9 @@ Source, build, and prefix locations are **configurable** — never hardcode `src
    multiple packages, run checks separately from each `srcdir`. Use the workspace
    root for workspace discovery and explicitly workspace-wide operations only.
 3. **Run everything inside the workspace environment.** Either
-   `source "$root/env.sh"` once per shell, or use the absolute workspace wrapper
-   `"$root/.autoproj/bin/autoproj" exec -- <cmd>`. For a **package** command, use
-   `cd "$srcdir" && "$root/.autoproj/bin/autoproj" exec -- <cmd>`.
+   `source "${root:?}/env.sh"` in the same command, or use the absolute workspace wrapper
+   `"${root:?}/.autoproj/bin/autoproj" exec -- <cmd>`. For a **package** command, use
+   `cd "${srcdir:?}" && "${root:?}/.autoproj/bin/autoproj" exec -- <cmd>`.
    Absolute workspace paths keep environment setup valid after changing into
    `srcdir`. An `exec` invocation does not activate the environment for subsequent
    shell commands.
@@ -61,13 +76,30 @@ Source, build, and prefix locations are **configurable** — never hardcode `src
    workspace environment's `PYTHONPATH` for a direct source test. Sourcing the
    environment alone does not ensure the package under test is importable or
    up to date. See [Python test prerequisites](#python-test-prerequisites).
+5. **Build and test through autoproj** (`amake`, `autoproj test`, `aup`) rather than
+   raw build tools. Add `--tool` to see the real compiler or test output.
+6. **Ask before declaring a missing dependency.** If a dependency that *is* built is
+   not visible (failed `find_package`, missing headers/libraries, failed Python
+   import), it is probably not declared in the package's `manifest.xml` /
+   `package.xml`. Check there and ask the user before adding it. See
+   [troubleshooting.md](./references/troubleshooting.md#missing-dependency-under-separate_prefixes-find_package--import-failures).
+
+## Before editing package files
+
+Read the matching reference before the first edit:
+
+| Files | Read |
+|-------|------|
+| C/C++ sources and headers | [cpp.md](./references/cpp.md) |
+| `CMakeLists.txt`, `*.cmake` | [cmake.md](./references/cmake.md) |
+| Python (`*.py`) | [python.md](./references/python.md) |
 
 ## Common workflows
 
 ### Build a package (and its dependencies)
 ```bash
-source "$root/env.sh" &&
-cd "$srcdir" &&
+source "${root:?}/env.sh" &&
+cd "${srcdir:?}" &&
 amake --tool <pkg>          # build pkg + deps, stream real compiler output
 ```
 `amake` = `autoproj build`. From `srcdir`, `amake` or `amake .` selects the current
@@ -76,7 +108,7 @@ rebuild. Keep the environment and directory setup for every variant.
 
 ### Update / import
 ```bash
-cd "$srcdir" && "$root/.autoproj/bin/autoproj" exec -- aup <pkg>
+cd "${srcdir:?}" && "${root:?}/.autoproj/bin/autoproj" exec -- aup <pkg>
 ```
 `aup` = `autoproj update` (fetch + checkout + deps); add `--no-deps` to update only
 the selected package.
@@ -84,17 +116,17 @@ the selected package.
 ### Test
 ```bash
 # FIRST: show Enabled + Available status
-cd "$srcdir" && "$root/.autoproj/bin/autoproj" exec -- autoproj test list <pkg>
+cd "${srcdir:?}" && "${root:?}/.autoproj/bin/autoproj" exec -- autoproj test list <pkg>
 # When enabled and available, run with real ctest/pytest output
-cd "$srcdir" && "$root/.autoproj/bin/autoproj" exec -- autoproj test --tool <pkg>
+cd "${srcdir:?}" && "${root:?}/.autoproj/bin/autoproj" exec -- autoproj test --tool <pkg>
 ```
 **`autoproj test` silently does nothing** (exits 0, no output) when a package's
 tests are **disabled** or **unavailable** — do not mistake that for "passed".
 Check first with `autoproj test list <pkg>` (shows `Enabled` and `Available`):
 - **Enabled = false** → turn tests on, rebuild so test targets exist, then run:
   ```bash
-   source "$root/env.sh" &&
-   cd "$srcdir" &&
+   source "${root:?}/env.sh" &&
+   cd "${srcdir:?}" &&
    autoproj test enable <pkg> &&
    amake --tool <pkg> &&
    autoproj test --tool <pkg>
@@ -111,8 +143,8 @@ test without installing. For the latter, activate the workspace env **first**,
 then prepend the package's resolved `srcdir`, preserving the existing value:
 
 ```bash
-source "$root/env.sh" &&
-cd "$srcdir" &&
+source "${root:?}/env.sh" &&
+cd "${srcdir:?}" &&
 PYTHONPATH="$srcdir${PYTHONPATH:+:$PYTHONPATH}" pytest <test-path>
 ```
 
@@ -128,8 +160,8 @@ For C++ packages, `autoproj test` typically calls `make test`, which can swallow
 per-test output. Keep the shell in `srcdir` and select the resolved **build dir**
 with `-C`, via the env:
 ```bash
-cd "$srcdir" &&
-"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V
+cd "${srcdir:?}" &&
+"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V
 ```
 
 ### Navigate
@@ -145,8 +177,15 @@ questions never block.
 
 ## Health check when commands fail
 
-Run `autoproj envsh` (reloads the workspace, regenerates `env.sh`). If it
-**succeeds**, re-source `"$root/env.sh"` and retry. If it **fails**, the workspace is
+Reload the workspace and regenerate `env.sh`:
+
+```bash
+cd "${root:?}" && "${root:?}/.autoproj/bin/autoproj" envsh
+```
+
+Use this full path: in a shell without the environment, plain `autoproj` fails with
+"command not found", which does not mean that the workspace is broken. If it
+**succeeds**, re-source `"${root:?}/env.sh"` and retry. If it **fails**, the workspace is
 broken: diagnose and *propose* a fix, but **request explicit user authorization
 before any corrective action**. See [troubleshooting.md](./references/troubleshooting.md).
 
@@ -155,4 +194,5 @@ before any corrective action**. See [troubleshooting.md](./references/troublesho
 - [commands.md](./references/commands.md) — full CLI: subcommands, `amake`/`aup`/`alog`/`acd`, key flags (`--tool`, `-n`, `--rebuild`, `--force`, `--no-interactive`), `autoproj exec`, `autoproj which`, `autoproj envsh`.
 - [package-types.md](./references/package-types.md) — autobuild package types, the build phases (import → prepare → build → install), and the concrete commands each type runs.
 - [troubleshooting.md](./references/troubleshooting.md) — log locations, `build_report.json`, rebuild recipes, the `envsh` health-check ladder, and how to locate and read the autoproj/autobuild source for authoritative answers.
+- [cpp.md](./references/cpp.md), [cmake.md](./references/cmake.md), [python.md](./references/python.md) — conventions for editing each kind of package.
 - [config-files.md](./references/config-files.md) — `manifest`, package sets / `source.yml`, `init.rb`, `overrides.rb`, `.autoproj/config.yml`, and the `installation-manifest` schema.

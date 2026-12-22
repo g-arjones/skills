@@ -84,7 +84,7 @@ individual test output. Keep the shell in `srcdir` and select the resolved
 root; `srcdir` and `builddir` come from its installation-manifest):
 
 ```bash
-"$root/.autoproj/bin/autoproj" exec -- make -C "$builddir" test ARGS=-V
+"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V
 # ARGS=-V is forwarded to ctest -> verbose per-test output
 ```
 

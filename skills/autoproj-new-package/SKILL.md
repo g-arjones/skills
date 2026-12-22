@@ -1,14 +1,18 @@
 ---
-description: 'Scaffold a new autobuild package (CMake or Python) and register it in a package set and the manifest layout.'
-argument-hint: '<package-name> [cmake|python]'
-agent: agent
+name: autoproj-new-package
+description: 'Scaffolds a new CMake or Python package in an autoproj workspace and registers it in a package set and the manifest layout. Use when the user asks to create, add, or scaffold a new package in an autoproj workspace. Takes the package name and its type, cmake or python.'
 ---
-Create a new autoproj package: **${input:package:new package name}**
-(type: ${input:type:cmake or python}).
 
-Follow the `autoproj` skill (see its config-files reference for manifest and
-package-set structure). Keep everything generic — do not assume any project-specific
-generator tooling unless you find it configured in this workspace.
+# Create a New Autoproj Package
+
+**Name and type:** take the package name and its type (CMake or Python) from the
+user's request. Ask for whichever is missing.
+
+Load the `autoproj` skill first and follow its rules. See its config-files reference
+for manifest and package-set structure.
+
+Keep everything generic — do not assume any project-specific generator tooling
+unless you find it configured in this workspace.
 
 Steps:
 1. **Confirm conventions first.** Inspect an existing package of the same type in

@@ -1,7 +1,3 @@
----
-description: 'Editing CMake build files in an autoproj workspace. Use when changing CMakeLists.txt or .cmake files for autobuild CMake packages, configuring targets/dependencies, or fixing configure-time errors.'
-applyTo: "**/{CMakeLists.txt,*.cmake}"
----
 # CMake in an Autoproj Workspace
 
 CMake packages are built by autobuild's `Autobuild::CMake` type. Autoproj invokes
@@ -10,8 +6,8 @@ CMake for you — you edit `CMakeLists.txt`/`.cmake`, then build with `amake`.
 ## How autoproj drives CMake
 
 - The build dir is **separate from the source dir** (default `build/` under the
-  package source dir, but **configurable** — see the `autoproj` skill's
-  config-files reference). Its real path is the `builddir` field in
+  package source dir, but **configurable** — see
+  [config-files.md](./config-files.md)). Its real path is the `builddir` field in
   `.autoproj/installation-manifest`. Never edit files there.
 - Autoproj passes `CMAKE_INSTALL_PREFIX`, `CMAKE_PREFIX_PATH`, and
   `CMAKE_MODULE_PATH` pointing at dependency prefixes, so `find_package` locates
