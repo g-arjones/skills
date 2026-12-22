@@ -74,8 +74,9 @@ You can also call a skill by name and add the package. In Claude Code:
 If you leave the package out, the build and check skills use the one that owns the
 current directory.
 
-Some skills change workspace settings: running a package's tests enables them first if
-they are disabled. Undo that with `autoproj test disable <package>`.
+If a package's tests are disabled in autoproj, the agent asks before enabling them,
+because that changes the workspace configuration until you run
+`autoproj test disable <package>`.
 
 ## Development
 
