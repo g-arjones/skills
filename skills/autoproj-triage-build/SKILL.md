@@ -34,6 +34,9 @@ Steps:
      test without installing. Do not rely on environment activation alone.
    - Test: `autoproj test --tool <pkg>` (C++ fallback while the shell stays in
      `srcdir`: `"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V`).
+     No output means that the tests did not run. If `autoproj test list <pkg>` shows
+     them disabled, follow "When tests are disabled" in the `autoproj` skill, which
+     requires asking the user before enabling them.
 2. **Read the logs.** From the package's `logdir`, inspect the relevant
    `<pkg>-<phase>.log` (import/prepare/build/install/test). Also check
    `build_report.json` (and `import_report.json`) under the install dir's `log/`.

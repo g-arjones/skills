@@ -44,10 +44,12 @@ Steps:
    over to another command.
 3. **Run the test suite with real output:** first `autoproj test list <pkg>` to
    confirm tests are enabled — `autoproj test` gives **no output and exits 0** when
-   they are disabled or unavailable (that is "not run", not "passed"). If disabled,
-   `autoproj test enable <pkg>` (persists; note it) → `amake --tool <pkg>` → then
-   run `autoproj test --tool <pkg>`. If `Available` stays false, report there is no
-   test suite.
+   they are disabled or unavailable (that is "not run", not "passed"). If enabled,
+   run `autoproj test --tool <pkg>`. If disabled, follow "When tests are disabled" in
+   the `autoproj` skill: run the tests directly if possible, and ask the user before
+   running `autoproj test enable <pkg>`, which changes the workspace config permanently.
+   Continue with step 4 either way. If `Available` is false while enabled and built,
+   report that there is no test suite.
    - C++ fallback for hidden output: keep the shell in `srcdir` and select the
      build dir with `"${root:?}/.autoproj/bin/autoproj" exec -- make -C "${builddir:?}" test ARGS=-V`.
 4. **Run only the linters/type-checkers the package itself configures** — detect

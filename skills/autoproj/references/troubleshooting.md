@@ -142,7 +142,7 @@ undeclared dependency's prefix is **never added**, and the build/run breaks:
 - Package check run from the **workspace root** → unrelated packages/configuration scanned. Set cwd to the resolved `srcdir`; passing a package/test path is not enough.
 - Python tests cannot import the **package under test**, or use stale code → from `srcdir`, run `amake <pkg>`/`amake` first, or use a source-first `PYTHONPATH` after activating the workspace env.
 - A **dependency** isn't built → `amake <pkg>` (without `-n`) to build deps first.
-- `autoproj test` gives **no output (exit 0)** → tests are **disabled/unavailable**, not passing. `autoproj test list <pkg>`; if disabled, `autoproj test enable <pkg>` → `amake --tool <pkg>` → run. If `Available` stays false, there is no test suite.
+- `autoproj test` gives **no output (exit 0)** → tests are **disabled/unavailable**, not passing. `autoproj test list <pkg>`; if disabled, **ASK** before enabling them (see [When tests are disabled](../SKILL.md#when-tests-are-disabled)). If `Available` stays false, there is no test suite.
 - A dependency **isn't declared** in the package's `manifest.xml`/`package.xml` and `separate_prefixes` is on → its prefix is not injected; check the manifest and **ASK** before adding (see above).
 - Stale CMake cache after changing options → `amake --rebuild <pkg>`.
 - Editing generated files (build/install/`.autoproj`/`env.sh`) → changes lost; edit source instead.

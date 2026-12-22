@@ -73,9 +73,9 @@ autoproj test --tool <pkg>      # real ctest/pytest output
 ### Tests must be enabled
 `autoproj test <pkg>` produces **no output and exits 0 when the package's tests
 are disabled or unavailable** — that is not a pass. Check with
-`autoproj test list <pkg>` (`Enabled`/`Available`); if disabled,
-`autoproj test enable <pkg>` then rebuild (`amake --tool <pkg>`) before running.
-See the troubleshooting and commands references.
+`autoproj test list <pkg>` (`Enabled`/`Available`). If they are disabled, **ask the
+user** before enabling them; see
+[When tests are disabled](../SKILL.md#when-tests-are-disabled).
 
 ### C++ test output gotcha
 `autoproj test` for a CMake package usually calls `make test`, which can swallow

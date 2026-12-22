@@ -39,11 +39,10 @@ Steps:
 4. **Check test enablement before running:** `autoproj test list <pkg>` (shows
    `Enabled` / `Available`). `autoproj test` produces **no output and exits 0**
    when tests are disabled or unavailable — treat that as "not run", never "passed".
-   - **Disabled** → enable, rebuild so test targets exist, then run:
-     `autoproj test enable <pkg>` → `amake --tool <pkg>` → `autoproj test --tool <pkg>`.
-     Enabling persists in workspace config; note it in your report (revert with
-     `autoproj test disable <pkg>`).
-   - **Available = false** after enabling + building → the package has no runnable
+   - **Disabled** → follow "When tests are disabled" in the `autoproj` skill instead of
+     step 5: run the tests directly if possible, and ask the user before running
+     `autoproj test enable <pkg>`, which changes the workspace config permanently.
+   - **Available = false** while enabled and built → the package has no runnable
      test suite; report that and stop.
 5. Run tests with real output:
    - `autoproj test --tool <pkg>`.
@@ -53,6 +52,6 @@ Steps:
 6. Use `--no-interactive` so nothing blocks.
 
 Report: package name, type, and `srcdir`, build result, test result (pass/fail
-counts if available), and the exact failing output for anything that failed. If commands
+counts if available, and whether tests ran directly or through autoproj), and the exact failing output for anything that failed. If commands
 fail at the workspace level, run the `autoproj` skill's `envsh` health check and report —
 do **not** take corrective action without explicit authorization.

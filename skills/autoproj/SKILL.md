@@ -84,12 +84,17 @@ Source, build, and prefix locations are **configurable** — never hardcode `src
    environment alone does not ensure the package under test is importable or
    up to date. See [Python test prerequisites](#python-test-prerequisites).
 5. **Build and test through autoproj** (`amake`, `autoproj test`, `aup`) rather than
-   raw build tools. Add `--tool` to see the real compiler or test output.
+   raw build tools. Add `--tool` to see the real compiler or test output. The exception is
+   running tests directly while they are disabled (rule 7).
 6. **Ask before declaring a missing dependency.** If a dependency that *is* built is
    not visible (failed `find_package`, missing headers/libraries, failed Python
    import), it is probably not declared in the package's `manifest.xml` /
    `package.xml`. Check there and ask the user before adding it. See
    [troubleshooting.md](./references/troubleshooting.md#missing-dependency-under-separate_prefixes-find_package--import-failures).
+7. **Ask before enabling tests.** `autoproj test enable` changes the workspace config
+   permanently. Run it only after the user agrees to enable tests for that package;
+   being asked to run the tests is not that agreement. See
+   [When tests are disabled](#when-tests-are-disabled).
 
 ## Before editing package files
 
@@ -130,17 +135,32 @@ cd "${srcdir:?}" && "${root:?}/.autoproj/bin/autoproj" exec -- autoproj test --t
 **`autoproj test` silently does nothing** (exits 0, no output) when a package's
 tests are **disabled** or **unavailable** — do not mistake that for "passed".
 Check first with `autoproj test list <pkg>` (shows `Enabled` and `Available`):
-- **Enabled = false** → turn tests on, rebuild so test targets exist, then run:
-  ```bash
+- **Enabled = false** → follow [When tests are disabled](#when-tests-are-disabled).
+- **Available = false** while enabled and built → the package defines no
+  runnable test suite; report that and stop, don't keep retrying.
+
+### When tests are disabled
+
+1. Leave them disabled and do what works without enabling them: build the package,
+   and run its tests directly. For Python, use the source-first command in
+   [Python test prerequisites](#python-test-prerequisites). For C++, use the command in
+   [C++ test output](#c-test-output); if it finds no tests, they were not run.
+2. Ask the user whether to enable tests for `<pkg>`. Say that they stay enabled in the
+   workspace config until someone runs `autoproj test disable <pkg>`. If you cannot
+   ask, put the question in your report and leave them disabled.
+3. After the user agrees, enable them, rebuild so test targets exist, then run:
+   ```bash
    source "${root:?}/env.sh" &&
    cd "${srcdir:?}" &&
    autoproj test enable <pkg> &&
    amake --tool <pkg> &&
    autoproj test --tool <pkg>
-  ```
-   Enabling persists in workspace config (revert: `autoproj test disable <pkg>`).
-- **Available = false** (after enabling + building) → the package defines no
-  runnable test suite; report that and stop, don't keep retrying.
+   ```
+   Always name the package. Without one, `autoproj test enable` enables tests for every
+   package in the workspace and discards the per-package settings.
+
+In the report, say whether the results come from a direct run or from `autoproj test`,
+and that tests are disabled in autoproj if they still are.
 
 ### Python test prerequisites
 

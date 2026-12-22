@@ -83,14 +83,16 @@ subcommands:
 | Command | What it does |
 |---------|--------------|
 | `autoproj test list [pkgs]` | Show each package's `Enabled` and `Available` status |
-| `autoproj test enable [pkgs]` | Enable tests (persists in workspace config) |
-| `autoproj test disable [pkgs]` | Disable tests (persists in workspace config) |
-| `autoproj test default on\|off` | Set the workspace-wide default for new packages |
+| `autoproj test enable [pkgs]` | Enable tests (persists in workspace config; **ask first**). Without `pkgs`: every package |
+| `autoproj test disable [pkgs]` | Disable tests (persists in workspace config; **ask first**). Without `pkgs`: every package |
+| `autoproj test default on\|off` | Set the default for packages without their own setting (persists; **ask first**) |
 | `autoproj test [exec] [pkgs]` | Run the enabled tests (`exec` is the default command) |
 
 Typical flow when tests seem to do nothing:
-`autoproj test list <pkg>` → if disabled, `autoproj test enable <pkg>` →
-`amake --tool <pkg>` (build the test targets) → `autoproj test --tool <pkg>`.
+`autoproj test list <pkg>` → if disabled, **ask the user** before enabling →
+`autoproj test enable <pkg>` → `amake --tool <pkg>` (build the test targets) →
+`autoproj test --tool <pkg>`. See
+[When tests are disabled](../SKILL.md#when-tests-are-disabled).
 If `Available` stays false after enabling and building, the package has no
 runnable test suite.
 
