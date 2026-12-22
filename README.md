@@ -20,27 +20,27 @@ work in Claude Code, GitHub Copilot, Codex, and other agents that support it.
 
 ## Installation
 
-This repository is both a plugin and the marketplace that lists it. Replace
-`<owner>/<repo>` with its location on GitHub. For a local clone, use its path instead.
+This repository is both a plugin and the marketplace that lists it. To install from a
+local clone, use its path instead of `g-arjones/skills`.
 
 ### Claude Code
 
 ```bash
-claude plugin marketplace add <owner>/<repo>
+claude plugin marketplace add g-arjones/skills
 claude plugin install autoproj@autoproj-skills
 ```
 
 ### GitHub Copilot CLI
 
 ```bash
-copilot plugin marketplace add <owner>/<repo>
+copilot plugin marketplace add g-arjones/skills
 copilot plugin install autoproj@autoproj-skills
 ```
 
 ### Codex
 
 ```bash
-codex plugin marketplace add <owner>/<repo>
+codex plugin marketplace add g-arjones/skills
 codex plugin add autoproj@autoproj-skills
 ```
 
@@ -49,7 +49,7 @@ codex plugin add autoproj@autoproj-skills
 Add the marketplace to your settings, then install the `autoproj` plugin from it:
 
 ```json
-"chat.plugins.marketplaces": ["<owner>/<repo>"]
+"chat.plugins.marketplaces": ["g-arjones/skills"]
 ```
 
 ### Other agents
