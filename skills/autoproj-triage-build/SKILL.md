@@ -50,7 +50,7 @@ Steps:
      (e.g. `reconfigure`, `osdeps`, rebuilding a dependency) but **request explicit
      user authorization before running any corrective action.**
 5. **Propose the fix.** For a source/build issue, make the minimal edit in the
-   package source (never in generated dirs) and re-verify with
+   package source or its package set (never in generated dirs) and re-verify with
    `amake --rebuild --tool <pkg>`.
 
 Report: the exact failing output, the identified root cause, the fix applied or

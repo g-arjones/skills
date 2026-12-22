@@ -4,8 +4,9 @@
 
 - [Editable workspace config — autoproj/](#editable-workspace-config--autoproj)
 - [Package sets](#package-sets)
+- [Working on a package set](#working-on-a-package-set)
 - [Package manifests (dependency declarations)](#package-manifests-dependency-declarations)
-- [Generated state — .autoproj/ (do not edit)](#generated-state--autoproj-do-not-edit)
+- [Generated state — .autoproj/ except remotes/ (do not edit)](#generated-state--autoproj-except-remotes-do-not-edit)
 
 ## Editable workspace config — `autoproj/`
 
@@ -35,18 +36,38 @@ exclude_packages:
 
 ## Package sets
 
-A **package set** is a VCS repository (cloned into `.autoproj/remotes/`) that
-*defines* packages. Key files inside a package set:
+A **package set** *defines* packages. It is usually a VCS checkout at
+`autoproj/remotes/<name>/`; a local one is a plain directory inside `autoproj/`. Key
+files inside a package set:
 
 - `source.yml` — package names, VCS locations, dependencies, metadata.
 - `*.autobuild` — Ruby build definitions for packages.
 - `*.osdeps` — OS package mappings (apt/brew/…).
+- `manifests/<package_name>.xml` — manifests for packages that don't have their own.
 
 To add a brand-new package you typically: add its build definition + `source.yml`
 entry in a package set, then add it to the `layout` in `autoproj/manifest`.
 
-> `.autoproj/remotes/` holds **clones** of package sets. They are ephemeral and
-> refreshed by `autoproj update` — do not edit them; edit the upstream package set.
+## Working on a package set
+
+Edit package sets in place, like package source:
+
+- **Path:** use `autoproj/remotes/<name>/`. It is a symlink to the checkout in
+  `.autoproj/remotes/`; both are the same files, and neither is generated.
+- **Version control:** each package set is its own git repository, separate from
+  `autoproj/`. Run `git status`, `git diff`, and `git commit` inside it.
+- **Updates keep local work.** `autoproj update` only fast-forwards a package set, and
+  stops with an error if the local and remote branches have diverged. Do not use
+  `--force-reset` on one with local commits: it skips the checks that protect them.
+- **Scope:** once pushed, a change reaches every workspace that uses the package set. For
+  a change that the user wants only in this workspace, use `autoproj/overrides.d/`.
+
+**Autoproj deletes a package set's checkout, including uncommitted and unpushed work, when
+the manifest no longer refers to it.** This happens after you remove the package set from
+the manifest, change its URL, or switch to a manifest without it. The next command that
+loads the workspace deletes the checkout, even a read-only one such as
+`autoproj test list`. Before such a change, run `git status -sb` in the checkout. If it
+shows uncommitted changes or unpushed commits, ask the user what to do with them first.
 
 ## Package manifests (dependency declarations)
 
@@ -68,7 +89,7 @@ A manifest can live in **two places**, checked in this order:
 When inspecting or editing a package's declared dependencies, check the source
 tree first, then the owning package set's `manifests/` directory.
 
-## Generated state — `.autoproj/` (do not edit)
+## Generated state — `.autoproj/` except `remotes/` (do not edit)
 
 ### `.autoproj/config.yml`
 Workspace configuration, including the **path layout keys**:
@@ -107,14 +128,13 @@ A YAML file autoproj regenerates on import/build. It contains, per package:
 | `logdir` | Where `<pkg>-<phase>.log` files live |
 | `dependencies` | Names this package depends on |
 
-It also has `package_set` entries (with `name`, `vcs`, `raw_local_dir`,
-`user_local_dir`). **Prefer this file over `alocate`** for resolving any package
-path. To read a single field quickly you can parse the YAML, or use
-`"${root:?}/.autoproj/bin/autoproj" exec -- ruby` with the
+It also has `package_set` entries with `name`, `vcs`, `raw_local_dir` (the checkout), and
+`user_local_dir` (its path under `autoproj/remotes/`). **Prefer this file over `alocate`**
+for resolving any package path. To read a single field quickly you can parse the YAML, or
+use `"${root:?}/.autoproj/bin/autoproj" exec -- ruby` with the
 `Autoproj::InstallationManifest` API if Ruby is convenient (`root` is the absolute
 workspace root, so this also works from a package's `srcdir`).
 
 ### Other generated paths (do not edit)
-- `.autoproj/remotes/` — package-set clones.
 - `env.sh`, `env.bash` — environment scripts (regenerate with `autoproj envsh`).
 - Build dir & install/prefix dir — autobuild output.

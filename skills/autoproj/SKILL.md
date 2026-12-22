@@ -48,10 +48,16 @@ the `:?`, which stops the command when a variable is unset. Without it,
 | Path | Role | Edit? |
 |------|------|-------|
 | `autoproj/` (`manifest`, `init.rb`, `overrides.rb`, `overrides.d/`) | Workspace config | Yes (carefully) |
+| `autoproj/remotes/<name>/` | Package sets: git checkouts that define packages | **Yes — edit like package source** |
 | Package source dirs | Actual code | **Yes — edit here** |
 | Build dir, install/prefix dir | autobuild output | **No — generated** |
-| `.autoproj/` (`config.yml`, `remotes/`, `installation-manifest`) | autoproj state | **No — generated** |
+| `.autoproj/` except `remotes/` (`config.yml`, `installation-manifest`, `bin/`) | autoproj state | **No — generated** |
 | `env.sh`, `env.bash` | Environment scripts | **No — generated** |
+
+`autoproj/remotes/<name>` is a symlink into `.autoproj/remotes/`. That does not make it
+generated: package sets are source, whichever path you use. Before you edit one, or
+change which package sets the manifest uses, read
+[Working on a package set](./references/config-files.md#working-on-a-package-set).
 
 Source, build, and prefix locations are **configurable** — never hardcode `src/`,
 `build/`, or `install/`. See [config-files.md](./references/config-files.md).

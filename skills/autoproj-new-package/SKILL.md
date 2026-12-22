@@ -37,10 +37,12 @@ Steps:
    - Python: `setup.py`/`setup.cfg` (or `pyproject.toml`) and a package directory
      with `__init__.py`, mirroring an existing Python package here.
 3. **Declare the package** in the package set (its build definition + `source.yml`
-   entry) following the existing entries' style.
+   entry) following the existing entries' style. Edit the package set's checkout in
+   `autoproj/remotes/<name>/`, or its directory in `autoproj/` if it is a local one.
 4. **Add it to the build** by inserting it into the `layout` of `autoproj/manifest`.
 5. **Verify** from the new package's source directory, not the workspace root,
    with `amake --tool <pkg>` inside the workspace env, and report the result.
 
 Before editing any file under `autoproj/` or a package set, summarize the intended
-changes. Do not modify generated directories. Use `--no-interactive`.
+changes. Do not modify generated files; package sets are not generated, even though
+`autoproj/remotes/<name>` links into `.autoproj/`. Use `--no-interactive`.

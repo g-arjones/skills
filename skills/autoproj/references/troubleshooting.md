@@ -130,8 +130,8 @@ undeclared dependency's prefix is **never added**, and the build/run breaks:
 3. Open the failing package's `manifest.xml` / `package.xml` and check whether the
    missing dependency is listed as a `<depend>` (or `<build_depend>` /
    `<exec_depend>` for ROS `package.xml`). The manifest is in the package source
-   tree, or — for some third-party packages — in the owning package set under
-   `manifests/<package_name>.xml` (see the config-files reference).
+   tree, or — for some third-party packages — in the owning package set, at
+   `autoproj/remotes/<name>/manifests/<package_name>.xml` (see the config-files reference).
 4. If it is **missing**, do **not** add it silently. **ASK the user** whether they
    want the dependency declared in the package's manifest; only add it on their
    confirmation, then rebuild (`amake --tool <pkg>`).
@@ -145,7 +145,7 @@ undeclared dependency's prefix is **never added**, and the build/run breaks:
 - `autoproj test` gives **no output (exit 0)** → tests are **disabled/unavailable**, not passing. `autoproj test list <pkg>`; if disabled, **ASK** before enabling them (see [When tests are disabled](../SKILL.md#when-tests-are-disabled)). If `Available` stays false, there is no test suite.
 - A dependency **isn't declared** in the package's `manifest.xml`/`package.xml` and `separate_prefixes` is on → its prefix is not injected; check the manifest and **ASK** before adding (see above).
 - Stale CMake cache after changing options → `amake --rebuild <pkg>`.
-- Editing generated files (build/install/`.autoproj`/`env.sh`) → changes lost; edit source instead.
+- Editing generated files (build/install/`env.sh`/`.autoproj/` except `remotes/`) → changes lost; edit the package source or package set instead.
 - Interactive prompt stalling automation → add `--no-interactive`.
 - Trying to build a **metapackage** as if it had artifacts → build its members instead.
 
