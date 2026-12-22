@@ -5,6 +5,7 @@
   "author": {
     "name": "Gabriel Arjones"
   },
+  "license": "MIT",
   "keywords": [
     "autoproj",
     "autobuild",
