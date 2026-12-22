@@ -1,0 +1,14 @@
+{
+  "name": "autoproj-skills",
+  "description": "Agent skills for autoproj workspaces",
+  "owner": {
+    "name": "Gabriel Arjones"
+  },
+  "plugins": [
+    {
+      "name": "autoproj",
+      "description": "Skills for building, testing and troubleshooting packages in autoproj workspaces",
+      "source": "./"
+    }
+  ]
+}
