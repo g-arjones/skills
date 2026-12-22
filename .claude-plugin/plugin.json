@@ -1,7 +1,7 @@
 {
   "name": "autoproj",
   "description": "Skills for building, testing and troubleshooting packages in autoproj workspaces",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "author": {
     "name": "Gabriel Arjones"
   },

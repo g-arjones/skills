@@ -121,8 +121,9 @@ cd "${srcdir:?}" &&
 amake --tool <pkg>          # build pkg + deps, stream real compiler output
 ```
 `amake` = `autoproj build`. From `srcdir`, `amake` or `amake .` selects the current
-package. Add `-n` to skip already-built dependencies, or `--rebuild` for a clean
-rebuild. Keep the environment and directory setup for every variant.
+package. Add `--rebuild` for a clean rebuild, or `-n` (`--no-deps`) to build only the
+named package. `-n` skips every dependency, built or not, so use it only when they are
+already built. Keep the environment and directory setup for every variant.
 
 ### Update / import
 ```bash
