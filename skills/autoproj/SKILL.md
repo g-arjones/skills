@@ -1,6 +1,6 @@
 ---
 name: autoproj
-description: 'Rules, commands and reference for working in an autoproj workspace (Ruby-based multi-repo source/package manager built on autobuild, with autoproj/ and .autoproj/ directories at its root). Use when building, testing, linting, updating, or navigating its packages; editing their C++, Python or CMake files; running amake/aup/autoproj/alocate/acd; sourcing env.sh, using autoproj exec, or preparing PYTHONPATH for Python tests; diagnosing build/test failures, locating a package srcdir/builddir/prefix/logdir, reading build_report.json, or understanding the manifest, package sets, .autoproj/config.yml, and installation-manifest.'
+description: 'Only for autoproj workspaces (autoproj/ and .autoproj/ in this or a parent directory). Rules, commands and reference for working in one (Ruby-based multi-repo source/package manager built on autobuild). Use there when building, testing, linting, updating, or navigating its packages; editing their C++, Python or CMake files; running amake/aup/autoproj/alocate/acd; sourcing env.sh, using autoproj exec, or preparing PYTHONPATH for Python tests; diagnosing build/test failures, locating a package srcdir/builddir/prefix/logdir, reading build_report.json, or understanding the manifest, package sets, .autoproj/config.yml, and installation-manifest.'
 ---
 
 # Working in an Autoproj Workspace
@@ -14,6 +14,13 @@ how to operate in such a workspace correctly.
 Look upward from the current directory for a root containing **both** `autoproj/`
 (with a `manifest` file) and `.autoproj/` (with `config.yml`). That root is the
 workspace root. `env.sh` / `env.bash` also live there.
+
+If there is no such root:
+
+- If the user did not mention autoproj, this skill does not apply. Stop following it, run
+  no autoproj commands, and use the project's own build and test tools.
+- If the user did mention autoproj, tell them that no workspace was found. Use this skill
+  only to answer their question, and ask for the workspace path if the task needs one.
 
 `root` below means its absolute path. Workspace-relative paths (such as
 `.autoproj/installation-manifest`) are relative to `root`, not the package's

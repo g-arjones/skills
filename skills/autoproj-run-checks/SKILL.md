@@ -1,9 +1,18 @@
 ---
 name: autoproj-run-checks
-description: 'Runs an autoproj package''s tests plus the linters and type-checkers that the package itself configures, and reports the full output. Use when the user asks to check, lint, or type-check a package in an autoproj workspace, or to run all of its checks. Takes an optional package name; the default is the package that owns the current file or directory.'
+description: 'Only for autoproj workspaces (autoproj/ and .autoproj/ in this or a parent directory). Runs an autoproj package''s tests plus the linters and type-checkers that the package itself configures, and reports the full output. Use when the user asks to check, lint, or type-check a package, or to run all of its checks. Takes an optional package name; the default is the package that owns the current file or directory.'
 ---
 
 # Run an Autoproj Package's Checks
+
+**Check the workspace first.** Starting from the package's directory, or the current
+one, look upward for a directory that contains both `autoproj/` and `.autoproj/`. If
+there is none:
+
+- If the user did not mention autoproj, this skill does not apply. Stop following it, run
+  no autoproj commands, and do the task the way the project itself does it.
+- If the user did mention autoproj, tell them that no workspace was found and ask for its
+  path.
 
 **Package:** use the package the user named. If they named none, use the package that
 owns the current file or directory. If that does not identify one package, ask.

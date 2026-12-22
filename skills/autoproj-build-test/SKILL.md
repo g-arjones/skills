@@ -1,9 +1,18 @@
 ---
 name: autoproj-build-test
-description: 'Builds and tests one autoproj package and reports the real build and test output. Use when the user asks to build and test a package in an autoproj workspace, or whether a package still builds and passes its tests. Takes an optional package name; the default is the package that owns the current file or directory.'
+description: 'Only for autoproj workspaces (autoproj/ and .autoproj/ in this or a parent directory). Builds and tests one autoproj package and reports the real build and test output. Use when the user asks to build and test a package, or whether it still builds and passes its tests. Takes an optional package name; the default is the package that owns the current file or directory.'
 ---
 
 # Build and Test an Autoproj Package
+
+**Check the workspace first.** Starting from the package's directory, or the current
+one, look upward for a directory that contains both `autoproj/` and `.autoproj/`. If
+there is none:
+
+- If the user did not mention autoproj, this skill does not apply. Stop following it, run
+  no autoproj commands, and do the task the way the project itself does it.
+- If the user did mention autoproj, tell them that no workspace was found and ask for its
+  path.
 
 **Package:** use the package the user named. If they named none, use the package that
 owns the current file or directory. If that does not identify one package, ask.

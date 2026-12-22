@@ -1,9 +1,18 @@
 ---
 name: autoproj-triage-build
-description: 'Diagnoses a failing autoproj package build or test, finds the root cause, and fixes or proposes a fix for it. Use when a package in an autoproj workspace fails to configure, build, install, or pass its tests, or when the user asks why amake or autoproj test fails. Takes the name of the failing package.'
+description: 'Only for autoproj workspaces (autoproj/ and .autoproj/ in this or a parent directory). Diagnoses a failing autoproj package build or test, finds the root cause, and fixes or proposes a fix for it. Use when a package fails to configure, build, install, or pass its tests, or when the user asks why amake or autoproj test fails. Takes the name of the failing package.'
 ---
 
 # Triage a Failing Autoproj Package
+
+**Check the workspace first.** Starting from the package's directory, or the current
+one, look upward for a directory that contains both `autoproj/` and `.autoproj/`. If
+there is none:
+
+- If the user did not mention autoproj, this skill does not apply. Stop following it, run
+  no autoproj commands, and do the task the way the project itself does it.
+- If the user did mention autoproj, tell them that no workspace was found and ask for its
+  path.
 
 **Package:** use the package the user named, or the one whose failure is being
 discussed. If that does not identify one package, ask.

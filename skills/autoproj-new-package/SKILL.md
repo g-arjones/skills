@@ -1,9 +1,18 @@
 ---
 name: autoproj-new-package
-description: 'Scaffolds a new CMake or Python package in an autoproj workspace and registers it in a package set and the manifest layout. Use when the user asks to create, add, or scaffold a new package in an autoproj workspace. Takes the package name and its type, cmake or python.'
+description: 'Only for autoproj workspaces (autoproj/ and .autoproj/ in this or a parent directory). Scaffolds a new CMake or Python package and registers it in a package set and the manifest layout. Use when the user asks to create, add, or scaffold a package in the workspace. Takes the package name and its type, cmake or python.'
 ---
 
 # Create a New Autoproj Package
+
+**Check the workspace first.** Starting from the package's directory, or the current
+one, look upward for a directory that contains both `autoproj/` and `.autoproj/`. If
+there is none:
+
+- If the user did not mention autoproj, this skill does not apply. Stop following it, run
+  no autoproj commands, and do the task the way the project itself does it.
+- If the user did mention autoproj, tell them that no workspace was found and ask for its
+  path.
 
 **Name and type:** take the package name and its type (CMake or Python) from the
 user's request. Ask for whichever is missing.
